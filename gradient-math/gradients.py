@@ -55,8 +55,8 @@ y = 8.0
 learning_rate = 0.1
 
 for i in range(50):
-    grad_x = partial_x(f4, x, y)
-    grad_y = partial_y(f4, x, y)
+    grad_x = partial_x(f5, x, y)
+    grad_y = partial_y(f5, x, y)
 
     x = x - learning_rate * grad_x
     y = y - learning_rate * grad_y
