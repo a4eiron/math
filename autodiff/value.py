@@ -23,6 +23,9 @@ class Value:
         out._backward = backward
         return out
 
+    def __radd__(self, other):
+        return self + other
+
     ###
     def __neg__(self):
         out = Value(-self.data, (self,), "-")
@@ -37,6 +40,9 @@ class Value:
     def __sub__(self, other):
         return self + (-other)
 
+    def __rsub__(self, other):
+        return self + (-other)
+
     ###
     def __mul__(self, other):
         other = other if isinstance(other, Value) else Value(other)
@@ -48,6 +54,9 @@ class Value:
 
         out._backward = backward
         return out
+
+    def __rmul__(self, other):
+        return self * other
 
     ###
     def __pow__(self, other: int):
@@ -63,6 +72,9 @@ class Value:
 
     ###
     def __truediv__(self, other):
+        return self * (other**-1)
+
+    def __rtruediv__(self, other):
         return self * (other**-1)
 
     ###
@@ -95,22 +107,16 @@ class Value:
         for node in reversed(topo):
             node._backward()
 
+    ###
+    def relu(self):
+        out = Value(max(0.0, self.data), (self,), "ReLU")
+
+        def backward():
+            self.grad += (1.0 if self.data > 0 else 0.0) * out.grad
+
+        out._backward = backward
+        return out
+
     @override
     def __repr__(self) -> str:
         return f"Value(data={self.data}, grad={self.grad})"
-
-
-def main():
-    a = Value(2.0)
-    b = a.exp()
-
-    b.backward()
-
-    print(a.data)
-    print(b.data)
-    print(a.grad)
-    print(b.grad)
-
-
-if __name__ == "__main__":
-    main()
