@@ -16,6 +16,9 @@ class Neuron:
 
         return activation.relu()
 
+    def parameters(self):
+        return self.weights + [self.bias]
+
 
 class Layer:
     def __init__(self, n_neurons, n_inputs):
@@ -29,21 +32,103 @@ class Layer:
 
         return output
 
+    def parameters(self):
+        params = []
+        for neuron in self.neurons:
+            params.extend(neuron.parameters())
+        return params
+
+
+class MLP:
+    def __init__(self, n_inputs, layer_sizes):
+        self.layers = []
+
+        prev_size = n_inputs
+        for size in layer_sizes:
+            self.layers.append(Layer(size, prev_size))
+            prev_size = size
+
+    def __call__(self, x):
+        for i, layer in enumerate(self.layers):
+            if i == len(self.layers) - 1:
+                output = []
+                for neuron in layer.neurons:
+                    activation = neuron.bias
+                    for w, xi in zip(neuron.weights, x):
+                        activation += w * xi
+                    output.append(activation)
+                x = output
+            else:
+                x = layer(x)
+
+        return x
+
+    def parameters(self):
+        params = []
+        for layer in self.layers:
+            params.extend(layer.parameters())
+        return params
+
+    def zero_grad(self):
+        for p in self.parameters():
+            p.grad = 0.0
+
 
 def main():
-    layer = Layer(2, 2)
+    model = MLP(2, [3, 4, 1])
+    dataset = [
+        ([1.0, 1.0], 5.0),
+        ([2.0, 1.0], 7.0),
+        ([1.0, 2.0], 8.0),
+        ([3.0, 2.0], 12.0),
+    ]
 
-    layer.neurons[0].weights[0].data = 4
-    layer.neurons[0].weights[1].data = 5
-    layer.neurons[0].bias.data = 1
+    epochs = 100
+    lr = 0.01
 
-    layer.neurons[1].weights[0].data = -2
-    layer.neurons[1].weights[1].data = 3
-    layer.neurons[1].bias.data = -4
+    print("\nPredictions:")
 
-    output = layer([Value(2.0), Value(3.0)])
+    for inputs, target in dataset:
+        x = [Value(v) for v in inputs]
+        prediction = model(x)[0]
 
-    print(output)
+        print(f"input={inputs}, target={target}, prediction={prediction.data:.4f}")
+
+    print()
+    print()
+    print()
+
+    for epoch in range(epochs):
+        total_loss = 0.0
+
+        for inputs, target in dataset:
+            x = [Value(v) for v in inputs]
+
+            prediction = model(x)[0]
+            loss = (prediction - target) ** 2
+
+            model.zero_grad()
+            loss.backward()
+
+            total_loss += loss.data
+
+            for p in model.parameters():
+                p.data -= lr * p.grad
+
+        if epoch % 10 == 0:
+            print(f"epoch {epoch} | average loss = {total_loss / len(dataset):.6f}")
+
+    print()
+    print()
+    print()
+
+    print("\nPredictions:")
+
+    for inputs, target in dataset:
+        x = [Value(v) for v in inputs]
+        prediction = model(x)[0]
+
+        print(f"input={inputs}, target={target}, prediction={prediction.data:.4f}")
 
 
 if __name__ == "__main__":

@@ -2,6 +2,10 @@ import math
 from typing import override
 
 
+def squared_error(prediction, target):
+    return (prediction - target) ** 2
+
+
 class Value:
     ###
     def __init__(self, data, _parents=(), _op="") -> None:
