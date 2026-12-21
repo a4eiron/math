@@ -95,8 +95,6 @@ def main():
         print(f"input={inputs}, target={target}, prediction={prediction.data:.4f}")
 
     print()
-    print()
-    print()
 
     for epoch in range(epochs):
         total_loss = 0.0
@@ -119,8 +117,6 @@ def main():
             print(f"epoch {epoch} | average loss = {total_loss / len(dataset):.6f}")
 
     print()
-    print()
-    print()
 
     print("\nPredictions:")
 
@@ -129,6 +125,11 @@ def main():
         prediction = model(x)[0]
 
         print(f"input={inputs}, target={target}, prediction={prediction.data:.4f}")
+
+    x = [Value(4.0), Value(3.0)]
+    prediction = model(x)[0]
+
+    print("unseen input prediction:", prediction.data)
 
 
 if __name__ == "__main__":
